@@ -596,7 +596,7 @@
     if (!surveyData.length) return { tvd: mdTarget, note: 'Sin tabla de desviación (TVD = MD)' };
     const sorted = [...surveyData].sort((a, b) => a.md - b.md);
     if (mdTarget <= sorted[0].md) {
-      return { tvd: sorted[0].tvd, note: 'En o por encima de primera estación (' + sorted[0].md + '' MD)' };
+      return { tvd: sorted[0].tvd, note: `En o por encima de primera estación (${sorted[0].md}' MD)` };
     }
     const last = sorted[sorted.length - 1];
     if (mdTarget >= last.md) {
@@ -612,7 +612,7 @@
         const tvd = s1.tvd + ratio * (s2.tvd - s1.tvd);
         return {
           tvd,
-          note: 'Interpolado entre ' + s1.md + '' (' + s1.tvd.toFixed(2) + '' TVD) y ' + s2.md + '' (' + s2.tvd.toFixed(2) + '' TVD)'
+          note: `Interpolado entre ${s1.md}' (${s1.tvd.toFixed(2)}' TVD) y ${s2.md}' (${s2.tvd.toFixed(2)}' TVD)`
         };
       }
     }
@@ -746,20 +746,14 @@
     const well = document.getElementById('wellName').value || 'POZO';
     const base = document.getElementById('gradBase').value;
     const rows = computeGradientRows();
-    let txt = 'REPORTE DE GRADIENTE Y TVD — ' + well.toUpperCase() + '
-';
-    txt += 'Base de cálculo: ΔP / Δ' + base + '
-';
-    txt += '-------------------------------------------------------------
-';
-    txt += 'MD (ft)   | TVD (ft)  | Pres (psi) | Temp (°F) | Grad (psi/ft) | Fluido
-';
-    txt += '-------------------------------------------------------------
-';
+    let txt = 'REPORTE DE GRADIENTE Y TVD — ' + well.toUpperCase() + '\n';
+    txt += 'Base de cálculo: ΔP / Δ' + base + '\n';
+    txt += '-------------------------------------------------------------\n';
+    txt += 'MD (ft)   | TVD (ft)  | Pres (psi) | Temp (°F) | Grad (psi/ft) | Fluido\n';
+    txt += '-------------------------------------------------------------\n';
     rows.forEach(r => {
       const gStr = r.gInt !== null ? r.gInt.toFixed(3) : '0.000';
-      txt += String(r.md).padEnd(9) + ' | ' + r.tvd.toFixed(2).padEnd(9) + ' | ' + r.p.toFixed(2).padEnd(10) + ' | ' + r.t.toFixed(2).padEnd(9) + ' | ' + gStr.padEnd(13) + ' | ' + r.phase.label + '
-';
+      txt += String(r.md).padEnd(9) + ' | ' + r.tvd.toFixed(2).padEnd(9) + ' | ' + r.p.toFixed(2).padEnd(10) + ' | ' + r.t.toFixed(2).padEnd(9) + ' | ' + gStr.padEnd(13) + ' | ' + r.phase.label + '\n';
     });
     document.getElementById('reportOutput').value = txt;
   }
@@ -799,11 +793,12 @@
     document.getElementById('applyPasteSurveyBtn').addEventListener('click', () => {
       const raw = document.getElementById('pasteSurveyText').value.trim();
       if (!raw) return;
-      const lines = raw.split(/?
+      const lines = raw.split(/\r?\n/);
+?
 /);
       const parsed = [];
       for (const line of lines) {
-        const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
+      const lines = raw.split(/\r?\n/);
         if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
           parsed.push({ md: parts[0], tvd: parts[1], inc: !isNaN(parts[2]) ? parts[2] : 0 });
         }
@@ -892,11 +887,12 @@
     document.getElementById('applyPasteGradBtn').addEventListener('click', () => {
       const raw = document.getElementById('pasteGradText').value.trim();
       if (!raw) return;
-      const lines = raw.split(/?
+      const lines = raw.split(/\r?\n/);
+?
 /);
       const parsed = [];
       for (const line of lines) {
-        const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
+      const lines = raw.split(/\r?\n/);
         if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
           parsed.push({
             md: parts[0],
@@ -950,13 +946,11 @@
     document.getElementById('downloadCsvBtn').addEventListener('click', () => {
       const well = (document.getElementById('wellName').value || 'pozo').replace(/\s+/g, '_');
       const rows = computeGradientRows();
-      let csv = 'MD_ft,TVD_ft,Presion_psi,Temp_F,Gradiente_Intervalo_psi_ft,Gradiente_Acumulado_psi_ft,Fluido_Estimado
-';
+      let csv = 'MD_ft,TVD_ft,Presion_psi,Temp_F,Gradiente_Intervalo_psi_ft,Gradiente_Acumulado_psi_ft,Fluido_Estimado\n';
       rows.forEach(r => {
         csv += r.md + ',' + r.tvd.toFixed(2) + ',' + r.p.toFixed(2) + ',' + r.t.toFixed(2) + ',' +
           (r.gInt !== null ? r.gInt.toFixed(4) : '0.0000') + ',' +
-          (r.gCum !== null ? r.gCum.toFixed(4) : '') + ',"' + r.phase.label + '"
-';
+          (r.gCum !== null ? r.gCum.toFixed(4) : '') + ',"' + r.phase.label + '"\n';
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
