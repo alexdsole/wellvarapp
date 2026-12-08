@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>WellCalc — TVD & Gradientes</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
     :root {
       --bg: #0f172a;
@@ -113,11 +115,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
     }
     label {
       display: block;
@@ -283,7 +280,7 @@
 <header>
   <h1>WellCalc <span style="font-weight:400;color:var(--muted);">| Subsuelo</span></h1>
   <div style="display:flex;gap:6px;align-items:center;">
-    <button id="installBtn" class="btn btn-primary btn-sm hidden">Instalar App</button>
+    <button id="installBtn" type="button" class="btn btn-primary btn-sm hidden">Instalar App</button>
     <span class="badge">Offline Ready</span>
   </div>
 </header>
@@ -295,8 +292,8 @@
   <!-- ==================== SECCIÓN 1: TVD ==================== -->
   <section id="sec-tvd">
     <div class="sub-tabs">
-      <button class="sub-tab active" onclick="switchTvdMode('interp', this)">1. Interpolación (Tabla)</button>
-      <button class="sub-tab" onclick="switchTvdMode('angle', this)">2. Por Ángulo / Inclinación</button>
+      <button id="subTabInterp" type="button" class="sub-tab active">1. Interpolación (Tabla)</button>
+      <button id="subTabAngle" type="button" class="sub-tab">2. Por Ángulo / Inclinación</button>
     </div>
 
     <!-- MODO A: INTERPOLACIÓN -->
@@ -304,16 +301,16 @@
       <div class="card">
         <h2>
           <span>Consultar TVD por MD</span>
-          <button class="btn btn-secondary btn-sm" onclick="loadSampleSurvey()">Cargar Ejemplo FUC-28</button>
+          <button id="loadSampleSurveyBtn" type="button" class="btn btn-secondary btn-sm">Cargar Ejemplo FUC-28</button>
         </h2>
         <div class="grid-2">
           <div>
             <label for="targetMd">MD Objetivo (ft)</label>
-            <input type="number" id="targetMd" step="any" value="1000" oninput="calcInterpTvd()" />
+            <input type="number" id="targetMd" step="any" value="1000" />
           </div>
           <div>
             <label>&nbsp;</label>
-            <button class="btn btn-primary" style="width:100%;" onclick="calcInterpTvd()">Calcular TVD</button>
+            <button id="calcInterpBtn" type="button" class="btn btn-primary" style="width:100%;">Calcular TVD</button>
           </div>
         </div>
 
@@ -328,17 +325,17 @@
         <h2>
           <span>Tabla de Desviación (Survey)</span>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-secondary btn-sm" onclick="togglePasteSurvey()">Pegar Lista</button>
-            <button class="btn btn-primary btn-sm" onclick="addSurveyRow()">+ Fila</button>
+            <button id="togglePasteSurveyBtn" type="button" class="btn btn-secondary btn-sm">Pegar Lista</button>
+            <button id="addSurveyRowBtn" type="button" class="btn btn-primary btn-sm">+ Fila</button>
           </div>
         </h2>
 
         <div id="pasteSurveyBox" class="hidden" style="margin-bottom:10px;">
           <label>Pega columnas (MD, TVD, Incl opcional) separadas por tabulación, espacio o coma:</label>
-          <textarea id="pasteSurveyText" rows="4" placeholder="0	0.00	0.00&#10;1203	1202.98	0.62&#10;3244	3243.88	0.50"></textarea>
+          <textarea id="pasteSurveyText" rows="4" placeholder="0&#9;0.00&#9;0.00&#10;1203&#9;1202.98&#9;0.62&#10;3244&#9;3243.88&#9;0.50"></textarea>
           <div class="btn-row">
-            <button class="btn btn-primary btn-sm" onclick="applyPastedSurvey()">Importar Datos</button>
-            <button class="btn btn-secondary btn-sm" onclick="togglePasteSurvey()">Cancelar</button>
+            <button id="applyPasteSurveyBtn" type="button" class="btn btn-primary btn-sm">Importar Datos</button>
+            <button id="cancelPasteSurveyBtn" type="button" class="btn btn-secondary btn-sm">Cancelar</button>
           </div>
         </div>
 
@@ -366,27 +363,27 @@
         <div class="grid-2">
           <div>
             <label for="angMd1">MD Inicial (ft)</label>
-            <input type="number" id="angMd1" step="any" value="0" oninput="calcAngleTvd()" />
+            <input type="number" id="angMd1" step="any" value="0" />
           </div>
           <div>
             <label for="angTvd1">TVD Inicial (ft)</label>
-            <input type="number" id="angTvd1" step="any" value="0" oninput="calcAngleTvd()" />
+            <input type="number" id="angTvd1" step="any" value="0" />
           </div>
           <div>
             <label for="angMd2">MD Final / Objetivo (ft)</label>
-            <input type="number" id="angMd2" step="any" value="1000" oninput="calcAngleTvd()" />
+            <input type="number" id="angMd2" step="any" value="1000" />
           </div>
           <div>
             <label for="angInc1">Inclinación Inicial θ₁ (°)</label>
-            <input type="number" id="angInc1" step="any" value="0.00" oninput="calcAngleTvd()" />
+            <input type="number" id="angInc1" step="any" value="0.00" />
           </div>
           <div>
             <label for="angInc2">Inclinación Final θ₂ (°)</label>
-            <input type="number" id="angInc2" step="any" value="0.62" oninput="calcAngleTvd()" />
+            <input type="number" id="angInc2" step="any" value="0.62" />
           </div>
           <div>
             <label>&nbsp;</label>
-            <button class="btn btn-primary" style="width:100%;" onclick="calcAngleTvd()">Recalcular</button>
+            <button id="calcAngleBtn" type="button" class="btn btn-primary" style="width:100%;">Recalcular</button>
           </div>
         </div>
 
@@ -405,37 +402,37 @@
       <h2>
         <span>Estaciones de Presión / Temp</span>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-secondary btn-sm" onclick="loadSampleGrad()">Ejemplo FUC-28</button>
-          <button class="btn btn-secondary btn-sm" onclick="autoFillTvdFromSurvey()">Auto-TVD</button>
+          <button id="loadSampleGradBtn" type="button" class="btn btn-secondary btn-sm">Ejemplo FUC-28</button>
+          <button id="autoFillTvdBtn" type="button" class="btn btn-secondary btn-sm">Auto-TVD</button>
         </div>
       </h2>
 
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
           <label for="gradBase">Base de cálculo del gradiente</label>
-          <select id="gradBase" onchange="recalcGradients()">
+          <select id="gradBase">
             <option value="TVD" selected>Sobre TVD (ΔP / ΔTVD) — Estándar</option>
             <option value="MD">Sobre MD (ΔP / ΔMD)</option>
           </select>
         </div>
         <div>
           <label for="wellName">Pozo / Referencia</label>
-          <input type="text" id="wellName" value="FUC-28" oninput="updateReportPreview()" />
+          <input type="text" id="wellName" value="FUC-28" />
         </div>
       </div>
 
       <div class="btn-row" style="margin-bottom:8px;">
-        <button class="btn btn-primary btn-sm" onclick="addGradRow()">+ Estación</button>
-        <button class="btn btn-secondary btn-sm" onclick="togglePasteGrad()">Pegar Tabla</button>
-        <button class="btn btn-danger btn-sm" onclick="clearGradRows()">Limpiar</button>
+        <button id="addGradRowBtn" type="button" class="btn btn-primary btn-sm">+ Estación</button>
+        <button id="togglePasteGradBtn" type="button" class="btn btn-secondary btn-sm">Pegar Tabla</button>
+        <button id="clearGradRowsBtn" type="button" class="btn btn-danger btn-sm">Limpiar</button>
       </div>
 
       <div id="pasteGradBox" class="hidden" style="margin-bottom:10px;">
         <label>Pega columnas (MD, TVD, Presión psi, Temp °F):</label>
-        <textarea id="pasteGradText" rows="4" placeholder="0	0.00	241.89	82.33&#10;1000	999.98	255.18	124.30&#10;2000	1999.94	270.43	140.46"></textarea>
+        <textarea id="pasteGradText" rows="4" placeholder="0&#9;0.00&#9;241.89&#9;82.33&#10;1000&#9;999.98&#9;255.18&#9;124.30&#10;2000&#9;1999.94&#9;270.43&#9;140.46"></textarea>
         <div class="btn-row">
-          <button class="btn btn-primary btn-sm" onclick="applyPastedGrad()">Importar Estaciones</button>
-          <button class="btn btn-secondary btn-sm" onclick="togglePasteGrad()">Cancelar</button>
+          <button id="applyPasteGradBtn" type="button" class="btn btn-primary btn-sm">Importar Estaciones</button>
+          <button id="cancelPasteGradBtn" type="button" class="btn btn-secondary btn-sm">Cancelar</button>
         </div>
       </div>
 
@@ -474,8 +471,8 @@
       </p>
       <textarea id="reportOutput" rows="13" readonly style="font-family:monospace;font-size:0.78rem;"></textarea>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="copyReport()">Copiar Resumen</button>
-        <button class="btn btn-secondary" onclick="downloadCsv()">Descargar CSV</button>
+        <button id="copyReportBtn" type="button" class="btn btn-primary">Copiar Resumen</button>
+        <button id="downloadCsvBtn" type="button" class="btn btn-secondary">Descargar CSV</button>
       </div>
     </div>
   </section>
@@ -483,22 +480,22 @@
 </main>
 
 <nav class="bottom-nav">
-  <button class="active" onclick="switchMainTab('tvd', this)">
+  <button id="navTvd" type="button" class="active" data-tab="tvd">
     <span>📐</span>
     <span>TVD</span>
   </button>
-  <button onclick="switchMainTab('grad', this)">
+  <button id="navGrad" type="button" data-tab="grad">
     <span>📊</span>
     <span>Gradientes</span>
   </button>
-  <button onclick="switchMainTab('export', this)">
+  <button id="navExport" type="button" data-tab="export">
     <span>📋</span>
     <span>Exportar</span>
   </button>
 </nav>
 
 <script>
-  // ==================== DATOS INICIALES (FUC-28) ====================
+(function() {
   const SAMPLE_SURVEY = [
     { md: 0, tvd: 0.00, inc: 0.00 },
     { md: 1203, tvd: 1202.98, inc: 0.62 },
@@ -531,127 +528,81 @@
     { md: 14900, tvd: 14214.56, p: 2085.60, t: 282.10 }
   ];
 
-  let surveyData = JSON.parse(localStorage.getItem('wc_survey')) || [...SAMPLE_SURVEY];
-  let gradData = JSON.parse(localStorage.getItem('wc_grad')) || [...SAMPLE_GRAD];
+  function safeLoadArray(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return JSON.parse(JSON.stringify(fallback));
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(fallback));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(fallback));
+    }
+  }
+
+  let surveyData = safeLoadArray('wc_survey', SAMPLE_SURVEY);
+  let gradData = safeLoadArray('wc_grad', SAMPLE_GRAD);
 
   function saveState() {
-    localStorage.setItem('wc_survey', JSON.stringify(surveyData));
-    localStorage.setItem('wc_grad', JSON.stringify(gradData));
+    try {
+      localStorage.setItem('wc_survey', JSON.stringify(surveyData));
+      localStorage.setItem('wc_grad', JSON.stringify(gradData));
+    } catch (e) {}
   }
 
   function showToast(msg) {
     const el = document.getElementById('toast');
+    if (!el) return;
     el.textContent = msg;
     el.classList.remove('hidden');
-    setTimeout(() => el.classList.add('hidden'), 2400);
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
   }
 
-  // ==================== NAVEGACIÓN ====================
-  function switchMainTab(tab, btn) {
-    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  function switchMainTab(tab) {
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
     ['tvd', 'grad', 'export'].forEach(id => {
-      document.getElementById('sec-' + id).classList.toggle('hidden', id !== tab);
+      const sec = document.getElementById('sec-' + id);
+      if (sec) sec.classList.toggle('hidden', id !== tab);
     });
     if (tab === 'grad') recalcGradients();
     if (tab === 'export') updateReportPreview();
   }
 
-  function switchTvdMode(mode, btn) {
-    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  function switchTvdMode(mode) {
+    document.getElementById('subTabInterp').classList.toggle('active', mode === 'interp');
+    document.getElementById('subTabAngle').classList.toggle('active', mode === 'angle');
     document.getElementById('tvd-interp-panel').classList.toggle('hidden', mode !== 'interp');
     document.getElementById('tvd-angle-panel').classList.toggle('hidden', mode !== 'angle');
   }
 
-  // ==================== SURVEY & INTERPOLACIÓN ====================
   function renderSurveyTable() {
     const tbody = document.getElementById('surveyBody');
     tbody.innerHTML = '';
     surveyData.forEach((row, idx) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td><input type="number" step="any" value="${row.md}" onchange="updateSurvey(${idx}, 'md', this.value)" /></td>
-        <td><input type="number" step="any" value="${row.tvd}" onchange="updateSurvey(${idx}, 'tvd', this.value)" /></td>
-        <td><input type="number" step="any" value="${row.inc ?? ''}" onchange="updateSurvey(${idx}, 'inc', this.value)" /></td>
-        <td><button class="btn btn-danger btn-sm" onclick="removeSurveyRow(${idx})">✕</button></td>
-      `;
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><input type="number" step="any" class="srv-input" data-idx="' + idx + '" data-field="md" value="' + row.md + '" /></td>' +
+        '<td><input type="number" step="any" class="srv-input" data-idx="' + idx + '" data-field="tvd" value="' + row.tvd + '" /></td>' +
+        '<td><input type="number" step="any" class="srv-input" data-idx="' + idx + '" data-field="inc" value="' + (row.inc ?? '') + '" /></td>' +
+        '<td><button type="button" class="btn btn-danger btn-sm srv-del" data-idx="' + idx + '">✕</button></td>';
       tbody.appendChild(tr);
     });
-  }
-
-  function updateSurvey(idx, field, val) {
-    surveyData[idx][field] = parseFloat(val) || 0;
-    surveyData.sort((a, b) => a.md - b.md);
-    saveState();
-    renderSurveyTable();
-    calcInterpTvd();
-  }
-
-  function addSurveyRow() {
-    const last = surveyData[surveyData.length - 1] || { md: 0, tvd: 0, inc: 0 };
-    surveyData.push({ md: last.md + 1000, tvd: last.tvd + 1000, inc: last.inc || 0 });
-    saveState();
-    renderSurveyTable();
-    calcInterpTvd();
-  }
-
-  function removeSurveyRow(idx) {
-    surveyData.splice(idx, 1);
-    saveState();
-    renderSurveyTable();
-    calcInterpTvd();
-  }
-
-  function loadSampleSurvey() {
-    surveyData = JSON.parse(JSON.stringify(SAMPLE_SURVEY));
-    saveState();
-    renderSurveyTable();
-    calcInterpTvd();
-    showToast('Survey ejemplo FUC-28 cargado');
-  }
-
-  function togglePasteSurvey() {
-    document.getElementById('pasteSurveyBox').classList.toggle('hidden');
-  }
-
-  function applyPastedSurvey() {
-    const raw = document.getElementById('pasteSurveyText').value.trim();
-    if (!raw) return;
-    const lines = raw.split(/?
-/);
-    const parsed = [];
-    for (const line of lines) {
-      const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
-      if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-        parsed.push({ md: parts[0], tvd: parts[1], inc: !isNaN(parts[2]) ? parts[2] : 0 });
-      }
-    }
-    if (parsed.length >= 2) {
-      parsed.sort((a, b) => a.md - b.md);
-      surveyData = parsed;
-      saveState();
-      renderSurveyTable();
-      calcInterpTvd();
-      togglePasteSurvey();
-      showToast(`${parsed.length} estaciones importadas`);
-    } else {
-      showToast('Formato inválido: ingresa al menos 2 filas (MD, TVD)');
-    }
   }
 
   function interpolateTvd(mdTarget) {
     if (!surveyData.length) return { tvd: mdTarget, note: 'Sin tabla de desviación (TVD = MD)' };
     const sorted = [...surveyData].sort((a, b) => a.md - b.md);
     if (mdTarget <= sorted[0].md) {
-      return { tvd: sorted[0].tvd, note: `En o por encima de primera estación (${sorted[0].md}' MD)` };
+      return { tvd: sorted[0].tvd, note: 'En o por encima de primera estación (' + sorted[0].md + '' MD)' };
     }
     const last = sorted[sorted.length - 1];
     if (mdTarget >= last.md) {
       const incRad = ((last.inc || 0) * Math.PI) / 180;
       const tvdExt = last.tvd + (mdTarget - last.md) * Math.cos(incRad);
-      return { tvd: tvdExt, note: `Extrapolado desde ${last.md}' MD con incl. ${last.inc || 0}°` };
+      return { tvd: tvdExt, note: 'Extrapolado desde ' + last.md + '' MD con incl. ' + (last.inc || 0) + '°' };
     }
     for (let i = 0; i < sorted.length - 1; i++) {
       const s1 = sorted[i];
@@ -661,7 +612,7 @@
         const tvd = s1.tvd + ratio * (s2.tvd - s1.tvd);
         return {
           tvd,
-          note: `Interpolado entre ${s1.md}' (${s1.tvd.toFixed(2)}' TVD) y ${s2.md}' (${s2.tvd.toFixed(2)}' TVD)`
+          note: 'Interpolado entre ' + s1.md + '' (' + s1.tvd.toFixed(2) + '' TVD) y ' + s2.md + '' (' + s2.tvd.toFixed(2) + '' TVD)'
         };
       }
     }
@@ -672,11 +623,10 @@
     const md = parseFloat(document.getElementById('targetMd').value);
     if (isNaN(md)) return;
     const res = interpolateTvd(md);
-    document.getElementById('interpTvdVal').textContent = `${res.tvd.toFixed(2)} ft`;
+    document.getElementById('interpTvdVal').textContent = res.tvd.toFixed(2) + ' ft';
     document.getElementById('interpDetail').textContent = res.note;
   }
 
-  // ==================== CÁLCULO POR ÁNGULO / INCLINACIÓN ====================
   function calcAngleTvd() {
     const md1 = parseFloat(document.getElementById('angMd1').value) || 0;
     const tvd1 = parseFloat(document.getElementById('angTvd1').value) || 0;
@@ -689,28 +639,23 @@
     const r2 = (inc2 * Math.PI) / 180;
     const rAvg = 0.5 * (r1 + r2);
 
-    // Tangencial Balanceado
     const dTvdBal = dMd * Math.cos(rAvg);
     const tvdBal = tvd1 + dTvdBal;
 
-    // Curvatura Mínima (plano vertical, ΔAz = 0)
     const dl = Math.abs(r2 - r1);
     const rf = dl < 1e-7 ? 1.0 : (2.0 / dl) * Math.tan(dl / 2.0);
     const dTvdMc = 0.5 * dMd * (Math.cos(r1) + Math.cos(r2)) * rf;
     const tvdMc = tvd1 + dTvdMc;
 
-    // Tangencial simple (ángulo final)
     const tvdTang2 = tvd1 + dMd * Math.cos(r2);
 
-    document.getElementById('angBalResult').textContent = `${tvdBal.toFixed(2)} ft`;
-    document.getElementById('angDetail').innerHTML = `
-      ΔMD = <strong>${dMd.toFixed(2)} ft</strong> | θ<sub>prom</sub> = <strong>${((inc1 + inc2) / 2).toFixed(2)}°</strong><br>
-      • Curvatura Mínima (2D): <strong>${tvdMc.toFixed(2)} ft</strong> (ΔTVD = ${dTvdMc.toFixed(2)} ft)<br>
-      • Tangencial (θ₂=${inc2}°): <strong>${tvdTang2.toFixed(2)} ft</strong>
-    `;
+    document.getElementById('angBalResult').textContent = tvdBal.toFixed(2) + ' ft';
+    document.getElementById('angDetail').innerHTML =
+      'ΔMD = <strong>' + dMd.toFixed(2) + ' ft</strong> | θ<sub>prom</sub> = <strong>' + ((inc1 + inc2) / 2).toFixed(2) + '°</strong><br>' +
+      '• Curvatura Mínima (2D): <strong>' + tvdMc.toFixed(2) + ' ft</strong> (ΔTVD = ' + dTvdMc.toFixed(2) + ' ft)<br>' +
+      '• Tangencial (θ₂=' + inc2 + '°): <strong>' + tvdTang2.toFixed(2) + ' ft</strong>';
   }
 
-  // ==================== GRADIENTES ====================
   function classifyFluid(g) {
     if (g === null || isNaN(g)) return { label: 'N/A', cls: 'phase-na' };
     if (g < 0.08) return { label: 'Gas', cls: 'phase-gas' };
@@ -750,17 +695,16 @@
 
     computed.forEach((row, idx) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td><input type="number" step="any" value="${row.md}" onchange="updateGrad(${idx}, 'md', this.value)" /></td>
-        <td><input type="number" step="any" value="${row.tvd}" onchange="updateGrad(${idx}, 'tvd', this.value)" /></td>
-        <td><input type="number" step="any" value="${row.p}" onchange="updateGrad(${idx}, 'p', this.value)" /></td>
-        <td><input type="number" step="any" value="${row.t}" onchange="updateGrad(${idx}, 't', this.value)" /></td>
-        <td><strong>${row.gInt !== null ? row.gInt.toFixed(3) : '0.000'}</strong></td>
-        <td style="color:var(--muted);">${row.gCum !== null ? row.gCum.toFixed(3) : '—'}</td>
-        <td><span class="phase-pill ${row.phase.cls}">${row.phase.label}</span></td>
-        <td><button class="btn btn-danger btn-sm" onclick="removeGradRow(${idx})">✕</button></td>
-      `;
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><input type="number" step="any" class="grd-input" data-idx="' + idx + '" data-field="md" value="' + row.md + '" /></td>' +
+        '<td><input type="number" step="any" class="grd-input" data-idx="' + idx + '" data-field="tvd" value="' + row.tvd + '" /></td>' +
+        '<td><input type="number" step="any" class="grd-input" data-idx="' + idx + '" data-field="p" value="' + row.p + '" /></td>' +
+        '<td><input type="number" step="any" class="grd-input" data-idx="' + idx + '" data-field="t" value="' + row.t + '" /></td>' +
+        '<td><strong>' + (row.gInt !== null ? row.gInt.toFixed(3) : '0.000') + '</strong></td>' +
+        '<td style="color:var(--muted);">' + (row.gCum !== null ? row.gCum.toFixed(3) : '—') + '</td>' +
+        '<td><span class="phase-pill ' + row.phase.cls + '">' + row.phase.label + '</span></td>' +
+        '<td><button type="button" class="btn btn-danger btn-sm grd-del" data-idx="' + idx + '">✕</button></td>';
       tbody.appendChild(tr);
     });
 
@@ -768,89 +712,6 @@
     updateReportPreview();
   }
 
-  function updateGrad(idx, field, val) {
-    gradData[idx][field] = parseFloat(val) || 0;
-    if (field === 'md' && surveyData.length >= 2) {
-      gradData[idx].tvd = parseFloat(interpolateTvd(gradData[idx].md).tvd.toFixed(2));
-    }
-    saveState();
-    recalcGradients();
-  }
-
-  function addGradRow() {
-    const last = gradData[gradData.length - 1] || { md: 0, tvd: 0, p: 0, t: 80 };
-    const nextMd = last.md + 1000;
-    const nextTvd = surveyData.length >= 2 ? parseFloat(interpolateTvd(nextMd).tvd.toFixed(2)) : nextMd;
-    gradData.push({ md: nextMd, tvd: nextTvd, p: last.p, t: last.t });
-    saveState();
-    recalcGradients();
-  }
-
-  function removeGradRow(idx) {
-    gradData.splice(idx, 1);
-    saveState();
-    recalcGradients();
-  }
-
-  function clearGradRows() {
-    gradData = [{ md: 0, tvd: 0, p: 0, t: 80 }];
-    saveState();
-    recalcGradients();
-  }
-
-  function loadSampleGrad() {
-    gradData = JSON.parse(JSON.stringify(SAMPLE_GRAD));
-    saveState();
-    recalcGradients();
-    showToast('Estaciones FUC-28 cargadas');
-  }
-
-  function autoFillTvdFromSurvey() {
-    if (surveyData.length < 2) {
-      showToast('Primero carga al menos 2 estaciones en Survey');
-      return;
-    }
-    gradData.forEach(r => {
-      r.tvd = parseFloat(interpolateTvd(r.md).tvd.toFixed(2));
-    });
-    saveState();
-    recalcGradients();
-    showToast('TVD actualizado desde tabla de desviación');
-  }
-
-  function togglePasteGrad() {
-    document.getElementById('pasteGradBox').classList.toggle('hidden');
-  }
-
-  function applyPastedGrad() {
-    const raw = document.getElementById('pasteGradText').value.trim();
-    if (!raw) return;
-    const lines = raw.split(/?
-/);
-    const parsed = [];
-    for (const line of lines) {
-      const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
-      if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
-        parsed.push({
-          md: parts[0],
-          tvd: parts[1],
-          p: parts[2],
-          t: !isNaN(parts[3]) ? parts[3] : 0
-        });
-      }
-    }
-    if (parsed.length >= 1) {
-      gradData = parsed;
-      saveState();
-      recalcGradients();
-      togglePasteGrad();
-      showToast(`${parsed.length} estaciones importadas`);
-    } else {
-      showToast('Formato inválido (requiere MD, TVD, Presión, Temp)');
-    }
-  }
-
-  // ==================== GRÁFICO SVG OFFLINE ====================
   function renderChart(rows) {
     const container = document.getElementById('chartContainer');
     if (rows.length < 2) {
@@ -865,94 +726,273 @@
     const xScale = p => padL + ((p - minP) / (maxP - minP || 1)) * (w - padL - padR);
     const yScale = d => padT + (d / (maxD || 1)) * (h - padT - padB);
 
-    const pts = rows.map(r => `${xScale(r.p).toFixed(1)},${yScale(r.tvd).toFixed(1)}`).join(' ');
+    const pts = rows.map(r => xScale(r.p).toFixed(1) + ',' + yScale(r.tvd).toFixed(1)).join(' ');
     const circles = rows.map(r =>
-      `<circle cx="${xScale(r.p).toFixed(1)}" cy="${yScale(r.tvd).toFixed(1)}" r="3.2" fill="#38bdf8" />`
+      '<circle cx="' + xScale(r.p).toFixed(1) + '" cy="' + yScale(r.tvd).toFixed(1) + '" r="3.2" fill="#38bdf8" />'
     ).join('');
 
-    container.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:460px;height:auto;">
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#475569" stroke-width="1" />
-        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#475569" stroke-width="1" />
-        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}" />
-        ${circles}
-        <text x="${w / 2}" y="${h - 8}" fill="#94a3b8" font-size="10" text-anchor="middle">Presión (psi): ${minP.toFixed(0)} → ${maxP.toFixed(0)}</text>
-        <text x="12" y="${h / 2}" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 12 ${h / 2})">TVD (ft): 0 → ${maxD.toFixed(0)}</text>
-      </svg>
-    `;
+    container.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:460px;height:auto;">' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (h - padB) + '" stroke="#475569" stroke-width="1" />' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="#475569" stroke-width="1" />' +
+      '<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="' + pts + '" />' +
+      circles +
+      '<text x="' + (w / 2) + '" y="' + (h - 8) + '" fill="#94a3b8" font-size="10" text-anchor="middle">Presión (psi): ' + minP.toFixed(0) + ' → ' + maxP.toFixed(0) + '</text>' +
+      '<text x="12" y="' + (h / 2) + '" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 12 ' + (h / 2) + ')">TVD (ft): 0 → ' + maxD.toFixed(0) + '</text>' +
+      '</svg>';
   }
 
-  // ==================== EXPORTACIÓN ====================
   function updateReportPreview() {
     const well = document.getElementById('wellName').value || 'POZO';
     const base = document.getElementById('gradBase').value;
     const rows = computeGradientRows();
-    let txt = `REPORTE DE GRADIENTE Y TVD — ${well.toUpperCase()}
-`;
-    txt += `Base de cálculo: ΔP / Δ${base}
-`;
-    txt += `-------------------------------------------------------------
-`;
-    txt += `MD (ft)   | TVD (ft)  | Pres (psi) | Temp (°F) | Grad (psi/ft) | Fluido
-`;
-    txt += `-------------------------------------------------------------
-`;
+    let txt = 'REPORTE DE GRADIENTE Y TVD — ' + well.toUpperCase() + '
+';
+    txt += 'Base de cálculo: ΔP / Δ' + base + '
+';
+    txt += '-------------------------------------------------------------
+';
+    txt += 'MD (ft)   | TVD (ft)  | Pres (psi) | Temp (°F) | Grad (psi/ft) | Fluido
+';
+    txt += '-------------------------------------------------------------
+';
     rows.forEach(r => {
       const gStr = r.gInt !== null ? r.gInt.toFixed(3) : '0.000';
-      txt += `${String(r.md).padEnd(9)} | ${r.tvd.toFixed(2).padEnd(9)} | ${r.p.toFixed(2).padEnd(10)} | ${r.t.toFixed(2).padEnd(9)} | ${gStr.padEnd(13)} | ${r.phase.label}
-`;
+      txt += String(r.md).padEnd(9) + ' | ' + r.tvd.toFixed(2).padEnd(9) + ' | ' + r.p.toFixed(2).padEnd(10) + ' | ' + r.t.toFixed(2).padEnd(9) + ' | ' + gStr.padEnd(13) + ' | ' + r.phase.label + '
+';
     });
     document.getElementById('reportOutput').value = txt;
   }
 
-  function copyReport() {
-    const txt = document.getElementById('reportOutput').value;
-    navigator.clipboard.writeText(txt).then(() => showToast('Resumen copiado al portapapeles'));
-  }
-
-  function downloadCsv() {
-    const well = (document.getElementById('wellName').value || 'pozo').replace(/\s+/g, '_');
-    const rows = computeGradientRows();
-    let csv = 'MD_ft,TVD_ft,Presion_psi,Temp_F,Gradiente_Intervalo_psi_ft,Gradiente_Acumulado_psi_ft,Fluido_Estimado
-';
-    rows.forEach(r => {
-      csv += `${r.md},${r.tvd.toFixed(2)},${r.p.toFixed(2)},${r.t.toFixed(2)},${r.gInt !== null ? r.gInt.toFixed(4) : '0.0000'},${r.gCum !== null ? r.gCum.toFixed(4) : ''},"${r.phase.label}"
-`;
+  function bindEvents() {
+    document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+      btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-tab')));
     });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Gradiente_${well}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+
+    document.getElementById('subTabInterp').addEventListener('click', () => switchTvdMode('interp'));
+    document.getElementById('subTabAngle').addEventListener('click', () => switchTvdMode('angle'));
+
+    document.getElementById('targetMd').addEventListener('input', calcInterpTvd);
+    document.getElementById('calcInterpBtn').addEventListener('click', calcInterpTvd);
+    document.getElementById('loadSampleSurveyBtn').addEventListener('click', () => {
+      surveyData = JSON.parse(JSON.stringify(SAMPLE_SURVEY));
+      saveState();
+      renderSurveyTable();
+      calcInterpTvd();
+      showToast('Survey ejemplo FUC-28 cargado');
+    });
+
+    document.getElementById('togglePasteSurveyBtn').addEventListener('click', () => {
+      document.getElementById('pasteSurveyBox').classList.toggle('hidden');
+    });
+    document.getElementById('cancelPasteSurveyBtn').addEventListener('click', () => {
+      document.getElementById('pasteSurveyBox').classList.add('hidden');
+    });
+    document.getElementById('addSurveyRowBtn').addEventListener('click', () => {
+      const last = surveyData[surveyData.length - 1] || { md: 0, tvd: 0, inc: 0 };
+      surveyData.push({ md: last.md + 1000, tvd: last.tvd + 1000, inc: last.inc || 0 });
+      saveState();
+      renderSurveyTable();
+      calcInterpTvd();
+    });
+
+    document.getElementById('applyPasteSurveyBtn').addEventListener('click', () => {
+      const raw = document.getElementById('pasteSurveyText').value.trim();
+      if (!raw) return;
+      const lines = raw.split(/?
+/);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          parsed.push({ md: parts[0], tvd: parts[1], inc: !isNaN(parts[2]) ? parts[2] : 0 });
+        }
+      }
+      if (parsed.length >= 2) {
+        parsed.sort((a, b) => a.md - b.md);
+        surveyData = parsed;
+        saveState();
+        renderSurveyTable();
+        calcInterpTvd();
+        document.getElementById('pasteSurveyBox').classList.add('hidden');
+        showToast(parsed.length + ' estaciones importadas');
+      } else {
+        showToast('Formato inválido: ingresa al menos 2 filas');
+      }
+    });
+
+    document.getElementById('surveyBody').addEventListener('change', (e) => {
+      if (e.target.classList.contains('srv-input')) {
+        const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+        const field = e.target.getAttribute('data-field');
+        surveyData[idx][field] = parseFloat(e.target.value) || 0;
+        surveyData.sort((a, b) => a.md - b.md);
+        saveState();
+        renderSurveyTable();
+        calcInterpTvd();
+      }
+    });
+
+    document.getElementById('surveyBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('.srv-del');
+      if (btn) {
+        const idx = parseInt(btn.getAttribute('data-idx'), 10);
+        surveyData.splice(idx, 1);
+        saveState();
+        renderSurveyTable();
+        calcInterpTvd();
+      }
+    });
+
+    ['angMd1', 'angTvd1', 'angMd2', 'angInc1', 'angInc2'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcAngleTvd);
+    });
+    document.getElementById('calcAngleBtn').addEventListener('click', calcAngleTvd);
+
+    document.getElementById('gradBase').addEventListener('change', recalcGradients);
+    document.getElementById('wellName').addEventListener('input', updateReportPreview);
+    document.getElementById('loadSampleGradBtn').addEventListener('click', () => {
+      gradData = JSON.parse(JSON.stringify(SAMPLE_GRAD));
+      saveState();
+      recalcGradients();
+      showToast('Estaciones FUC-28 cargadas');
+    });
+    document.getElementById('autoFillTvdBtn').addEventListener('click', () => {
+      if (surveyData.length < 2) {
+        showToast('Primero carga al menos 2 estaciones en Survey');
+        return;
+      }
+      gradData.forEach(r => {
+        r.tvd = parseFloat(interpolateTvd(r.md).tvd.toFixed(2));
+      });
+      saveState();
+      recalcGradients();
+      showToast('TVD actualizado desde tabla de desviación');
+    });
+    document.getElementById('addGradRowBtn').addEventListener('click', () => {
+      const last = gradData[gradData.length - 1] || { md: 0, tvd: 0, p: 0, t: 80 };
+      const nextMd = last.md + 1000;
+      const nextTvd = surveyData.length >= 2 ? parseFloat(interpolateTvd(nextMd).tvd.toFixed(2)) : nextMd;
+      gradData.push({ md: nextMd, tvd: nextTvd, p: last.p, t: last.t });
+      saveState();
+      recalcGradients();
+    });
+    document.getElementById('clearGradRowsBtn').addEventListener('click', () => {
+      gradData = [{ md: 0, tvd: 0, p: 0, t: 80 }];
+      saveState();
+      recalcGradients();
+    });
+
+    document.getElementById('togglePasteGradBtn').addEventListener('click', () => {
+      document.getElementById('pasteGradBox').classList.toggle('hidden');
+    });
+    document.getElementById('cancelPasteGradBtn').addEventListener('click', () => {
+      document.getElementById('pasteGradBox').classList.add('hidden');
+    });
+    document.getElementById('applyPasteGradBtn').addEventListener('click', () => {
+      const raw = document.getElementById('pasteGradText').value.trim();
+      if (!raw) return;
+      const lines = raw.split(/?
+/);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.trim().split(/[	,; ]+/).map(v => parseFloat(v.replace(',', '.')));
+        if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+          parsed.push({
+            md: parts[0],
+            tvd: parts[1],
+            p: parts[2],
+            t: !isNaN(parts[3]) ? parts[3] : 0
+          });
+        }
+      }
+      if (parsed.length >= 1) {
+        gradData = parsed;
+        saveState();
+        recalcGradients();
+        document.getElementById('pasteGradBox').classList.add('hidden');
+        showToast(parsed.length + ' estaciones importadas');
+      } else {
+        showToast('Formato inválido (requiere MD, TVD, Presión, Temp)');
+      }
+    });
+
+    document.getElementById('gradBody').addEventListener('change', (e) => {
+      if (e.target.classList.contains('grd-input')) {
+        const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+        const field = e.target.getAttribute('data-field');
+        gradData[idx][field] = parseFloat(e.target.value) || 0;
+        if (field === 'md' && surveyData.length >= 2) {
+          gradData[idx].tvd = parseFloat(interpolateTvd(gradData[idx].md).tvd.toFixed(2));
+        }
+        saveState();
+        recalcGradients();
+      }
+    });
+
+    document.getElementById('gradBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('.grd-del');
+      if (btn) {
+        const idx = parseInt(btn.getAttribute('data-idx'), 10);
+        gradData.splice(idx, 1);
+        saveState();
+        recalcGradients();
+      }
+    });
+
+    document.getElementById('copyReportBtn').addEventListener('click', () => {
+      const txt = document.getElementById('reportOutput').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Resumen copiado al portapapeles'));
+      }
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const well = (document.getElementById('wellName').value || 'pozo').replace(/\s+/g, '_');
+      const rows = computeGradientRows();
+      let csv = 'MD_ft,TVD_ft,Presion_psi,Temp_F,Gradiente_Intervalo_psi_ft,Gradiente_Acumulado_psi_ft,Fluido_Estimado
+';
+      rows.forEach(r => {
+        csv += r.md + ',' + r.tvd.toFixed(2) + ',' + r.p.toFixed(2) + ',' + r.t.toFixed(2) + ',' +
+          (r.gInt !== null ? r.gInt.toFixed(4) : '0.0000') + ',' +
+          (r.gCum !== null ? r.gCum.toFixed(4) : '') + ',"' + r.phase.label + '"
+';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Gradiente_' + well + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').classList.add('hidden');
+    });
   }
-
-  // ==================== PWA INSTALL & SERVICE WORKER ====================
-  let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById('installBtn').classList.remove('hidden');
-  });
-
-  document.getElementById('installBtn').addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    document.getElementById('installBtn').classList.add('hidden');
-  });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Inicializar vistas
+  bindEvents();
   renderSurveyTable();
   calcInterpTvd();
   calcAngleTvd();
   recalcGradients();
+})();
 </script>
 </body>
 </html>

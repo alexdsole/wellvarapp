@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wellcalc-v1';
+const CACHE_NAME = 'wellcalc-v2';
 const ASSETS = [
   './',
   './index.html',
