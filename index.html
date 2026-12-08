@@ -602,7 +602,7 @@
     if (mdTarget >= last.md) {
       const incRad = ((last.inc || 0) * Math.PI) / 180;
       const tvdExt = last.tvd + (mdTarget - last.md) * Math.cos(incRad);
-      return { tvd: tvdExt, note: 'Extrapolado desde ' + last.md + '' MD con incl. ' + (last.inc || 0) + '°' };
+      return { tvd: tvdExt, note: `Extrapolado desde ${last.md}' MD con incl. ${last.inc || 0}°` };
     }
     for (let i = 0; i < sorted.length - 1; i++) {
       const s1 = sorted[i];
