@@ -794,11 +794,9 @@
       const raw = document.getElementById('pasteSurveyText').value.trim();
       if (!raw) return;
       const lines = raw.split(/\r?\n/);
-?
-/);
       const parsed = [];
       for (const line of lines) {
-      const lines = raw.split(/\r?\n/);
+        const parts = line.trim().split(/[\t,\s]+/).map(Number);
         if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
           parsed.push({ md: parts[0], tvd: parts[1], inc: !isNaN(parts[2]) ? parts[2] : 0 });
         }
@@ -888,11 +886,9 @@
       const raw = document.getElementById('pasteGradText').value.trim();
       if (!raw) return;
       const lines = raw.split(/\r?\n/);
-?
-/);
       const parsed = [];
       for (const line of lines) {
-      const lines = raw.split(/\r?\n/);
+        const parts = line.trim().split(/[\t,\s]+/).map(Number);
         if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
           parsed.push({
             md: parts[0],
