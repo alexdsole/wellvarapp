@@ -1,0 +1,18 @@
+{
+  "name": "WellCalc — TVD y Gradientes",
+  "short_name": "WellCalc",
+  "description": "Calculadora offline de TVD por interpolación o ángulo y gradientes de presión/temperatura en pozos.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
